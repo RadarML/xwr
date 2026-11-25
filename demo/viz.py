@@ -36,7 +36,7 @@ class VisualizationConfig:
     min_range: float = 0.3
     elevation: int | None = None
     doppler: int = 128
-    doppler_correction: bool = False
+    doppler_correction: bool = True
 
 
 class BEVProjector:
