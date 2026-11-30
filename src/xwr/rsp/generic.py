@@ -222,21 +222,6 @@ class RSP[TArray: ArrayLike](ABC):
     Type Parameters:
         TArray: Generic backend, e.g., `np.ndarray`, jax `jax.Array`, or
             torch `Tensor`.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not spacified, it is not padded.
-        sample_swap: if `True`, swap the I and Q components when
-            un-interleaving IIQQ data.
-        doppler_correction: if `True`, apply
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
-            range-doppler spectrum in `__call__`, before the angle FFTs.
-        tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used by
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction]. `None`
-            uses `1 / N_tx`.
     """
 
     SAMPLE_TYPE: Literal["IQ", "I"] = "IQ"
@@ -250,6 +235,26 @@ class RSP[TArray: ArrayLike](ABC):
         doppler_correction: bool = False,
         tx_spacing: float | None = None,
     ) -> None:
+        # NOTE: this docstring is merged into the documentation of every RSP
+        # subclass (`merge_init_into_class`), so it should stay generic.
+        """Configuration options shared by all RSP implementations.
+
+        Args:
+            window: whether to apply a hanning window. If `bool`, the same
+                option is applied to all axes. If `dict`, specify per axis with
+                keys "range", "doppler", "azimuth", and "elevation".
+            size: target size for each axis after zero-padding, specified by
+                axis. If an axis is not specified, it is not padded.
+            sample_swap: if `True`, swap the I and Q components when
+                un-interleaving IIQQ data. Ignored for real-only radars
+                (`SAMPLE_TYPE = "I"`).
+            doppler_correction: if `True`, apply
+                [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
+                range-doppler spectrum in `__call__`, before the angle FFTs.
+            tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used
+                by [`doppler_correction`][xwr.rsp.RSP.doppler_correction].
+                `None` uses `1 / N_tx`.
+        """
         if tx_spacing is not None and tx_spacing <= 0:
             raise ValueError(
                 f"tx_spacing must be positive, got {tx_spacing}.")
