@@ -23,6 +23,9 @@ class RSPJax(RSP[Array], ABC):
         doppler_correction: if `True`, apply
             [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
             range-doppler spectrum in `__call__`, before the angle FFTs.
+        tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used by
+            [`doppler_correction`][xwr.rsp.RSP.doppler_correction]. `None`
+            uses `1 / N_tx`.
     """
 
     def fft(
@@ -64,13 +67,12 @@ class RSPJax(RSP[Array], ABC):
         broadcast[axis] = slice(None)
         return x * (hann / jnp.mean(hann))[tuple(broadcast)]
 
-    @staticmethod
     def doppler_correction(
-        rd: Complex64[Array, "#batch doppler tx rx range"]
+        self, rd: Complex64[Array, "#batch doppler tx rx range"]
     ) -> Complex64[Array, "#batch doppler tx rx range"]:
         _, n_doppler, n_tx, _, _ = rd.shape
         f = (jnp.arange(n_doppler) - n_doppler // 2) / n_doppler
-        t = jnp.arange(n_tx) / n_tx
+        t = jnp.arange(n_tx) * self._tx_spacing(n_tx)
         phase = jnp.exp(-2j * jnp.pi * jnp.outer(f, t)).astype(jnp.complex64)
         return rd * phase[None, :, :, None, None]
 
@@ -121,6 +123,9 @@ class AWR1843AOP(RSPJax):
         doppler_correction: if `True`, apply
             [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
             range-doppler spectrum in `__call__`, before the angle FFTs.
+        tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used by
+            [`doppler_correction`][xwr.rsp.RSP.doppler_correction]. `None`
+            uses `1 / N_tx`.
     """
 
     def mimo_virtual_array(
@@ -157,6 +162,9 @@ class AWR1843Boost(RSPJax):
         doppler_correction: if `True`, apply
             [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
             range-doppler spectrum in `__call__`, before the angle FFTs.
+        tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used by
+            [`doppler_correction`][xwr.rsp.RSP.doppler_correction]. `None`
+            uses `1 / N_tx`.
     """
 
     def mimo_virtual_array(
@@ -222,6 +230,9 @@ class AWR1642Boost(RSPJax):
         doppler_correction: if `True`, apply
             [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
             range-doppler spectrum in `__call__`, before the angle FFTs.
+        tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used by
+            [`doppler_correction`][xwr.rsp.RSP.doppler_correction]. `None`
+            uses `1 / N_tx`.
     """
 
     def mimo_virtual_array(

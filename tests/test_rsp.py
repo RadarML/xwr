@@ -276,19 +276,26 @@ def test_doppler_correction_backends(radar):
 
 @pytest.mark.parametrize("n_doppler", [16, 15])
 @pytest.mark.parametrize("k0", [3, -5, 0])
-def test_doppler_correction_physics(n_doppler, k0):
-    """A moving target has equal phase across TXs after correction."""
+@pytest.mark.parametrize("tx_spacing", [None, 0.25])
+def test_doppler_correction_physics(n_doppler, k0, tx_spacing):
+    """A moving target has equal phase across TXs after correction.
+
+    `tx_spacing=0.25` is a continuous-chirping capture where each 3-TX loop
+    of 156.25 us chirps repeats every 625 us.
+    """
     n_tx, n_rx, n_range, r0 = 3, 4, 8, 2
+    spacing = 1 / n_tx if tx_spacing is None else tx_spacing
     f0 = k0 / n_doppler
     n = np.arange(n_doppler)[:, None]
     t = np.arange(n_tx)[None, :]
-    slow = np.exp(2j * np.pi * f0 * (n + t / n_tx))  # doppler x tx
+    slow = np.exp(2j * np.pi * f0 * (n + t * spacing))  # doppler x tx
     fast = np.exp(2j * np.pi * r0 * np.arange(n_range) / n_range)
     x = (slow[None, :, :, None, None] * fast[None, None, None, None, :]
          * np.ones((1, 1, 1, n_rx, 1))).astype(np.complex64)
 
-    for r in [rspn.AWR1843Boost(), rspj.AWR1843Boost(),
-              rspt.AWR1843Boost()]:
+    for r in [rspn.AWR1843Boost(tx_spacing=tx_spacing),
+              rspj.AWR1843Boost(tx_spacing=tx_spacing),
+              rspt.AWR1843Boost(tx_spacing=tx_spacing)]:
         if isinstance(r, rspj.AWR1843Boost):
             x_in = jnp.array(x)
         elif isinstance(r, rspt.AWR1843Boost):
@@ -301,7 +308,7 @@ def test_doppler_correction_physics(n_doppler, k0):
         raw = np.angle(np.asarray(rd)[0, peak, :, 0, r0])
         cor = np.angle(np.asarray(rd_c)[0, peak, :, 0, r0])
 
-        expected = 2 * np.pi * f0 * np.arange(n_tx) / n_tx
+        expected = 2 * np.pi * f0 * np.arange(n_tx) * spacing
         assert np.allclose(
             np.exp(1j * (raw - raw[0])), np.exp(1j * expected), atol=1e-4)
         assert np.allclose(np.exp(1j * (cor - cor[0])), 1, atol=1e-4)
