@@ -10,20 +10,7 @@ from xwr.rsp import RSP, iq_from_iiqq
 
 
 class RSPJax(RSP[Array], ABC):
-    """Base Radar Signal Processing with common functionality.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not spacified, it is not padded.
-        sample_swap: if `True`, swap the I and Q components when
-            un-interleaving IIQQ data.
-        doppler_correction: if `True`, apply
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
-            range-doppler spectrum in `__call__`, before the angle FFTs.
-    """
+    """Base Radar Signal Processing with common functionality."""
 
     def fft(
         self, array: Complex64[Array, "..."] | Float32[Array, "..."],
@@ -109,18 +96,6 @@ class AWR1843AOP(RSPJax):
             1-3 2-3 3-3
             1-4 2-4 3-4 (TX-RX pairs)
             ```
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not specified, it is not padded.
-        sample_swap: if `True`, swap the I and Q components when
-            un-interleaving IIQQ data.
-        doppler_correction: if `True`, apply
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
-            range-doppler spectrum in `__call__`, before the angle FFTs.
     """
 
     def mimo_virtual_array(
@@ -145,18 +120,6 @@ class AWR1843Boost(RSPJax):
         TX-RX:  2-1 2-2 2-3 2-4           ^
         1-1 1-2 1-3 1-4 3-1 3-2 3-3 3-4   | Up
         ```
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not spacified, it is not padded.
-        sample_swap: if `True`, swap the I and Q components when
-            un-interleaving IIQQ data.
-        doppler_correction: if `True`, apply
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
-            range-doppler spectrum in `__call__`, before the angle FFTs.
     """
 
     def mimo_virtual_array(
@@ -210,18 +173,6 @@ class AWR1642Boost(RSPJax):
         ```
         1-1 1-2 1-3 1-4 2-1 2-2 2-3 2-4
         ```
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not spacified, it is not padded.
-        sample_swap: if `True`, swap the I and Q components when
-            un-interleaving IIQQ data.
-        doppler_correction: if `True`, apply
-            [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
-            range-doppler spectrum in `__call__`, before the angle FFTs.
     """
 
     def mimo_virtual_array(
@@ -263,13 +214,6 @@ class AWRL6844EVM(RSPJax):
         Their contributions to the virtual array are negated accordingly.
 
         Source: Table 3-1, *EVM User's Guide: AWRL6844EVM IWRL6844EVM*.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not specified, it is not padded.
     """
 
     SAMPLE_TYPE = "I"
@@ -304,13 +248,6 @@ class AWR2944EVM(RSPJax):
         ```
         The horizontal spacing is 1/2 wavelength, and the vertical spacing is
         0.8 wavelength.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not spacified, it is not padded.
     """
 
     SAMPLE_TYPE = "I"
@@ -398,13 +335,6 @@ class AWR2E44PEVM(RSPJax):
         Source: `antGeometryCfg` in the TI demo profiles for the AWR2E44P
         (`mmwave_mcuplus_sdk_{version}/ti/demo/awr2x44P/mmw_tdm/profiles/awr2E44P`),
         which use the TX1, TX2, TX3, TX4 chirp order.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not specified, it is not padded.
     """
 
     SAMPLE_TYPE = "I"
