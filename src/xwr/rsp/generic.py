@@ -233,7 +233,7 @@ class RSP[TArray: ArrayLike](ABC):
             Literal["range", "doppler", "azimuth", "elevation"], int] = {},
         sample_swap: bool = False,
         doppler_correction: bool = False,
-        tx_spacing: float | None = None,
+        tx_delay: float | None = None,
     ) -> None:
         # NOTE: this docstring is merged into the documentation of every RSP
         # subclass (`merge_init_into_class`), so it should stay generic.
@@ -251,13 +251,14 @@ class RSP[TArray: ArrayLike](ABC):
             doppler_correction: if `True`, apply
                 [`doppler_correction`][xwr.rsp.RSP.doppler_correction] to the
                 range-doppler spectrum in `__call__`, before the angle FFTs.
-            tx_spacing: TX chirp spacing, as a fraction of the chirp loop, used
-                by [`doppler_correction`][xwr.rsp.RSP.doppler_correction].
+            tx_delay: delay between consecutive TX chirps, as a fraction of
+                the chirp loop, used by
+                [`doppler_correction`][xwr.rsp.RSP.doppler_correction].
                 `None` uses `1 / N_tx`.
         """
-        if tx_spacing is not None and tx_spacing <= 0:
+        if tx_delay is not None and tx_delay <= 0:
             raise ValueError(
-                f"tx_spacing must be positive, got {tx_spacing}.")
+                f"tx_delay must be positive, got {tx_delay}.")
 
         self.window: dict[
             Literal["range", "doppler", "azimuth", "elevation"], bool]
@@ -274,7 +275,7 @@ class RSP[TArray: ArrayLike](ABC):
         self.size = size
         self.sample_swap = sample_swap
         self._doppler_correction = doppler_correction
-        self.tx_spacing = tx_spacing
+        self.tx_delay = tx_delay
 
     @abstractmethod
     def fft(
@@ -347,14 +348,14 @@ class RSP[TArray: ArrayLike](ABC):
 
         return rd
 
-    def _tx_spacing(self, n_tx: int) -> float:
-        """TX chirp spacing, as a fraction of the chirp loop."""
-        spacing = 1 / n_tx if self.tx_spacing is None else self.tx_spacing
-        if spacing * n_tx > 1 + 1e-6:
+    def _tx_delay(self, n_tx: int) -> float:
+        """Delay between consecutive TX chirps, as a fraction of a loop."""
+        delay = 1 / n_tx if self.tx_delay is None else self.tx_delay
+        if delay * n_tx > 1 + 1e-6:
             raise ValueError(
-                f"tx_spacing={spacing} with {n_tx} TXs exceeds one chirp "
-                f"loop; tx_spacing must be at most 1 / N_tx = {1 / n_tx}.")
-        return spacing
+                f"tx_delay={delay} with {n_tx} TXs exceeds one chirp "
+                f"loop; tx_delay must be at most 1 / N_tx = {1 / n_tx}.")
+        return delay
 
     @abstractmethod
     def doppler_correction(
@@ -365,7 +366,7 @@ class RSP[TArray: ArrayLike](ABC):
         In TDM-MIMO, TX antennas transmit one after another within each chirp
         loop, so a moving target picks up an extra phase on the `t`-th TX of
         `2 * pi * f * t * s`, where `f` is its Doppler frequency in cycles
-        per loop and `s` is `tx_spacing`, the delay between consecutive TX
+        per loop and `s` is `tx_delay`, the delay between consecutive TX
         chirps as a fraction of the loop. This multiplies each
         (doppler bin, TX) by the conjugate phase:
         ```
@@ -391,8 +392,8 @@ class RSP[TArray: ArrayLike](ABC):
             The default `s = 1 / N_tx` assumes the TX chirps fill the loop
             back-to-back. If the doppler axis is formed from a slower loop,
             e.g. stacked single-loop frames (continuous chirping), set
-            `tx_spacing = (idle_time + ramp_end_time) / (frame_period * 1e3)`
-            ([`XWRConfig.tx_spacing`][xwr.XWRConfig]).
+            `tx_delay = (idle_time + ramp_end_time) / (frame_period * 1e3)`
+            ([`XWRConfig.tx_delay`][xwr.XWRConfig]).
 
         Args:
             rd: complex range-doppler spectrum, with the doppler axis

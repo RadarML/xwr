@@ -73,7 +73,7 @@ class RSPNumpy(RSP[np.ndarray], ABC):
     ) -> Complex64[np.ndarray, "#batch doppler tx rx range"]:
         _, n_doppler, n_tx, _, _ = rd.shape
         f = (np.arange(n_doppler) - n_doppler // 2) / n_doppler
-        t = np.arange(n_tx) * self._tx_spacing(n_tx)
+        t = np.arange(n_tx) * self._tx_delay(n_tx)
         phase = np.exp(-2j * np.pi * np.outer(f, t)).astype(np.complex64)
         return rd * phase[None, :, :, None, None]
 

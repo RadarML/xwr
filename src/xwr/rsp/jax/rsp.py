@@ -56,7 +56,7 @@ class RSPJax(RSP[Array], ABC):
     ) -> Complex64[Array, "#batch doppler tx rx range"]:
         _, n_doppler, n_tx, _, _ = rd.shape
         f = (jnp.arange(n_doppler) - n_doppler // 2) / n_doppler
-        t = jnp.arange(n_tx) * self._tx_spacing(n_tx)
+        t = jnp.arange(n_tx) * self._tx_delay(n_tx)
         phase = jnp.exp(-2j * jnp.pi * jnp.outer(f, t)).astype(jnp.complex64)
         return rd * phase[None, :, :, None, None]
 

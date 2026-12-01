@@ -45,7 +45,7 @@ class XWRConfig:
         raw_shape: *(derived)* Radar IIQQ data shape.
         frame_size: *(derived)* Radar data cube size, in bytes.
         chirp_time: *(derived)* Per-TX antenna inter-chirp time T_c, in microseconds.
-        tx_spacing: *(derived)* Delay between consecutive TX chirps, as a
+        tx_delay: *(derived)* Delay between consecutive TX chirps, as a
             fraction of the chirp loop period.
         frame_time: *(derived)* Total radar frame time, in ms.
         sample_time: *(derived)* Total sampling time T_s, in us.
@@ -117,7 +117,7 @@ class XWRConfig:
         return (self.idle_time + self.ramp_end_time) * self.num_tx
 
     @property
-    def tx_spacing(self) -> float:
+    def tx_delay(self) -> float:
         if self.frame_length == 1:
             return (
                 (self.idle_time + self.ramp_end_time)
