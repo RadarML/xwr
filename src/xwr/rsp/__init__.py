@@ -29,7 +29,9 @@ To use the RSP:
         from xwr.rsp import jax as rsp
         ```
 
-2. Select the appropriate radar model.
+2. Select the appropriate radar model. Each backend has one class per
+    supported board (e.g. [`AWR1843AOP`][xwr.rsp.abstract.AWR1843AOP]), which
+    documents that board's antenna array.
 3. Import the RSP class matching your backend and radar:
     ```python
     from xwr.rsp.abstract import RSP

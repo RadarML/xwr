@@ -129,7 +129,7 @@ preprocessing toolkit for neural network training.
 ]
 "Radar Processing" = [
   { "rsp/index.md" = "Radar signal processing for batched 4D spectrum, and backend-agnostic types and utilities" },
-  { "rsp/abstract.md" = "Abstract RSP, CFAR, and point cloud interfaces implemented by each backend" },
+  { "rsp/abstract.md" = "Abstract RSP, radar board, CFAR, and point cloud interfaces implemented by each backend" },
   { "rsp/numpy.md" = "Numpy (pyfftw-backed) radar signal processing implementation" },
   { "rsp/torch.md" = "Pytorch radar signal processing implementation" },
   { "rsp/jax.md" = "Jax radar signal processing implementation" },
