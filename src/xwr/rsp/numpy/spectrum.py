@@ -8,7 +8,6 @@ from xwr.rsp import Detection, abstract
 
 
 class CACFAR(abstract.CACFAR[np.ndarray]):
-    """Cell-averaging CFAR."""
 
     def _noise(
         self, signal: Float[np.ndarray, "range doppler"]
@@ -39,7 +38,6 @@ class CACFAR(abstract.CACFAR[np.ndarray]):
 
 
 class CASOCFAR(abstract.CASOCFAR[np.ndarray]):
-    """Cell-averaging Smallest of CFAR."""
 
     def __init__(
         self,

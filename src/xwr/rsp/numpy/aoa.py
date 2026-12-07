@@ -7,7 +7,6 @@ from xwr.rsp import DensePoints, abstract
 
 
 class PointCloud(abstract.PointCloud[np.ndarray]):
-    """Get radar point cloud from post FFT cube."""
 
     def aoa(
         self, cube: Float32[np.ndarray, "batch range doppler el az"]

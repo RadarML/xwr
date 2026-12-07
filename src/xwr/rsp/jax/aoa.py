@@ -13,7 +13,6 @@ jax.tree_util.register_dataclass(
 
 
 class PointCloud(abstract.PointCloud[Array]):
-    """Get radar point cloud from post FFT cube."""
 
     def aoa(
         self, cube: Float32[Array, "batch range doppler el az"]

@@ -98,6 +98,11 @@ ignore = [
     "D203",  # Pick `no-blank-line-before-class`.
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# Backend classes inherit their docstring from `xwr.rsp.abstract` in the docs
+# (`docs/griffe_extensions.py`).
+"src/xwr/rsp/{numpy,torch,jax}/{spectrum,aoa}.py" = ["D101"]
+
 [tool.coverage.report]
 exclude_also = [
     '^\s*\.\.\.\s*$',
