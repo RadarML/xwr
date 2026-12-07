@@ -27,6 +27,7 @@ nav = [
   ] },
   { "Radar Processing" = [
     { "rsp" = "rsp/index.md" },
+    { "rsp.abstract" = "rsp/abstract.md" },
     { "rsp.numpy" = "rsp/numpy.md" },
     { "rsp.torch" = "rsp/torch.md" },
     { "rsp.jax" = "rsp/jax.md" },
@@ -122,7 +123,8 @@ preprocessing toolkit for neural network training.
   { "firmware.md" = "Custom radar firmware versions and flashing instructions" },
 ]
 "Radar Processing" = [
-  { "rsp/index.md" = "Radar signal processing for batched 4D spectrum, and backend-agnostic types" },
+  { "rsp/index.md" = "Radar signal processing for batched 4D spectrum, and backend-agnostic types and utilities" },
+  { "rsp/abstract.md" = "Abstract RSP, CFAR, and point cloud interfaces implemented by each backend" },
   { "rsp/numpy.md" = "Numpy (pyfftw-backed) radar signal processing implementation" },
   { "rsp/torch.md" = "Pytorch radar signal processing implementation" },
   { "rsp/jax.md" = "Jax radar signal processing implementation" },

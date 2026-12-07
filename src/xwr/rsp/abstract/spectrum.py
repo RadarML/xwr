@@ -1,41 +1,12 @@
-"""Backend-agnostic detector (CFAR) base classes."""
+"""Abstract detector (CFAR) base classes."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from typing import Any, cast
 
 import numpy as np
-from jaxtyping import Bool, Float
+from jaxtyping import Float
 
-from .generic import ArrayLike
-
-type SignalCube[TArray: ArrayLike] = (
-    Float[TArray, "batch doppler tx rx range"]
-    | Float[TArray, "batch doppler range"]
-    | Float[TArray, "batch doppler el az range"])
-"""Accepted detector input. A virtual array cube, an angle spectrum, or
-    an already-combined range-doppler image.
-"""
-
-
-@dataclass
-class Detection[TArray: ArrayLike]:
-    """Detected objects, and the statistics they were detected from.
-
-    Type Parameters:
-        TArray: Generic backend, e.g., `np.ndarray`, jax `jax.Array`, or
-            torch `Tensor`.
-
-    Attributes:
-        mask: cfar detected object mask.
-        signal: non-coherently integrated power across the channel axes, i.e.
-            the range-doppler spectrum used for detection.
-        snr: signal to noise ratio, as a linear power ratio.
-    """
-
-    mask: Bool[TArray, "batch range doppler"]
-    signal: Float[TArray, "batch range doppler"]
-    snr: Float[TArray, "batch range doppler"]
+from ..generic import ArrayLike, Detection, SignalCube
 
 
 class CFAR[TArray: ArrayLike](ABC):
@@ -45,8 +16,8 @@ class CFAR[TArray: ArrayLike](ABC):
 
     | Detector | Noise estimate |
     |----------|----------------|
-    | [`CACFAR`][xwr.rsp.] | 2D cell-averaging ring |
-    | [`CASOCFAR`][xwr.rsp.] | Separate "smallest of" tests on the range and doppler axes |
+    | [`CACFAR`][xwr.rsp.abstract.] | 2D cell-averaging ring |
+    | [`CASOCFAR`][xwr.rsp.abstract.] | Separate "smallest of" tests on the range and doppler axes |
 
     Type Parameters:
         TArray: Generic backend, e.g., `np.ndarray`, jax `jax.Array`, or
@@ -90,7 +61,7 @@ class CFAR[TArray: ArrayLike](ABC):
                 single axis.
 
         Returns:
-            The same detections as [`__call__`][xwr.rsp.CFAR.__call__].
+            The same detections as [`__call__`][xwr.rsp.abstract.CFAR.__call__].
         """
         ...
 
@@ -192,7 +163,7 @@ class CASOCFAR[TArray: ArrayLike](CFAR[TArray], ABC):
 
     !!! info
 
-        Instead of the 2D kernel used in [`CACFAR`][xwr.rsp.], CASO uses a
+        Instead of the 2D kernel used in [`CACFAR`][xwr.rsp.abstract.], CASO uses a
         separate 1D kernel for the range and doppler axes, and reports a
         detection only where **both** axes fire.
 

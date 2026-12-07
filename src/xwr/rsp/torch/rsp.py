@@ -7,10 +7,10 @@ import torch
 from jaxtyping import Complex64, Float32, Shaped
 from torch import Tensor
 
-from xwr.rsp import RSP, _constants
+from xwr.rsp import _constants, abstract
 
 
-class RSPTorch(RSP[Tensor], ABC):
+class RSPTorch(abstract.RSP[Tensor], ABC):
     """Base Radar Signal Processing with common functionality."""
 
     def fft(

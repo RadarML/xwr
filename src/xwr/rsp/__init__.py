@@ -32,7 +32,7 @@ To use the RSP:
 2. Select the appropriate radar model.
 3. Import the RSP class matching your backend and radar:
     ```python
-    from xwr.rsp import RSP
+    from xwr.rsp.abstract import RSP
     from xwr.rsp.torch import AWR1843AOP
 
     rsp: RSP = AWR1843AOP()
@@ -40,9 +40,9 @@ To use the RSP:
 
     !!! tip
 
-        Use [`xwr.rsp.RSP`][xwr.rsp.RSP] as the type for a generic RSP, and
-        `RSP[np.ndarray]`, `RSP[jax.Array]`, `RSP[torch.Tensor]`, etc for a
-        RSP with a specific backend.
+        Use [`xwr.rsp.abstract.RSP`][xwr.rsp.abstract.RSP] as the type for a
+        generic RSP, and `RSP[np.ndarray]`, `RSP[jax.Array]`,
+        `RSP[torch.Tensor]`, etc for a RSP with a specific backend.
 
 4. If point cloud processing is desired, use the matching `CFAR` class for your
     backend.
@@ -55,19 +55,26 @@ To use the RSP:
 from jaxtyping import install_import_hook
 
 with install_import_hook("xwr.rsp", "beartype.beartype"):
-    from .aoa import DensePoints, PointCloud
-    from .generic import RSP, ArrayLike, iq_from_iiqq, iqiq_from_iiqq
-    from .spectrum import (
-        CACFAR,
-        CASOCFAR,
-        CFAR,
+    from . import abstract as abstract
+
+    # Backwards compatibility; documented in `xwr.rsp.abstract`.
+    # These aliases will be removed in a later version.
+    from .abstract import CACFAR as CACFAR
+    from .abstract import CASOCFAR as CASOCFAR
+    from .abstract import CFAR as CFAR
+    from .abstract import RSP as RSP
+    from .abstract import PointCloud as PointCloud
+    from .generic import (
+        ArrayLike,
+        DensePoints,
         Detection,
         SignalCube,
+        iq_from_iiqq,
+        iqiq_from_iiqq,
     )
 
 
 __all__ = [
-    "RSP", "ArrayLike", "iq_from_iiqq", "iqiq_from_iiqq",
-    "CACFAR", "CASOCFAR", "CFAR", "Detection", "SignalCube",
-    "PointCloud", "DensePoints"
+    "ArrayLike", "iq_from_iiqq", "iqiq_from_iiqq",
+    "Detection", "SignalCube", "DensePoints",
 ]

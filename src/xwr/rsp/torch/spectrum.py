@@ -6,10 +6,10 @@ from jaxtyping import Bool, Float
 from torch import Tensor
 from torch.nn.functional import conv1d, conv2d
 
-from xwr.rsp import spectrum as base
+from xwr.rsp import Detection, abstract
 
 
-class CACFAR(base.CACFAR[Tensor]):
+class CACFAR(abstract.CACFAR[Tensor]):
     """Cell-averaging CFAR."""
 
     ker: Float[Tensor, "kr kd"] | None = None
@@ -26,7 +26,7 @@ class CACFAR(base.CACFAR[Tensor]):
 
     def _cfar(
         self, signal_cube: Float[Tensor, "batch doppler channel range"]
-    ) -> base.Detection[Tensor]:
+    ) -> Detection[Tensor]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = (signal_cube**2).sum(dim=2).transpose(1, 2) + 1
         _, s_r, _ = signal.shape
@@ -45,10 +45,10 @@ class CACFAR(base.CACFAR[Tensor]):
         obj_mask[:, near : s_r - far] = (
             snr[:, near : s_r - far] > self.snr_thresh)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)
 
 
-class CASOCFAR(base.CASOCFAR[Tensor]):
+class CASOCFAR(abstract.CASOCFAR[Tensor]):
     """Cell-averaging Smallest of CFAR."""
 
     def __init__(
@@ -94,7 +94,7 @@ class CASOCFAR(base.CASOCFAR[Tensor]):
 
     def _cfar(
         self, signal_cube: Float[Tensor, "batch doppler channel range"]
-    ) -> base.Detection[Tensor]:
+    ) -> Detection[Tensor]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = (signal_cube**2).sum(dim=2).transpose(1, 2) + 1
         self._to(signal.device, signal.dtype)
@@ -132,4 +132,4 @@ class CASOCFAR(base.CASOCFAR[Tensor]):
         snr = signal / noise
         obj_mask = torch.logical_and(detect, detect_d)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)

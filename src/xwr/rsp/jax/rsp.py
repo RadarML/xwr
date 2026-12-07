@@ -5,10 +5,10 @@ from abc import ABC
 from jax import numpy as jnp
 from jaxtyping import Array, Complex64, Float32, Int, Int16, Shaped
 
-from xwr.rsp import RSP, _constants, iq_from_iiqq
+from xwr.rsp import _constants, abstract, iq_from_iiqq
 
 
-class RSPJax(RSP[Array], ABC):
+class RSPJax(abstract.RSP[Array], ABC):
     """Base Radar Signal Processing with common functionality."""
 
     def fft(
