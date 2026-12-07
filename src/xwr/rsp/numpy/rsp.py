@@ -7,7 +7,7 @@ import numpy as np
 from jaxtyping import Complex64, Float32, Shaped
 from pyfftw import FFTW
 
-from xwr.rsp import _constants, abstract
+from xwr.rsp import abstract
 
 
 class RSPNumpy(abstract.RSP[np.ndarray], ABC):
@@ -78,19 +78,7 @@ class RSPNumpy(abstract.RSP[np.ndarray], ABC):
         return rd * phase[None, :, :, None, None]
 
 
-class AWR1843AOP(RSPNumpy):
-    """Radar Signal Processing for AWR1843AOP.
-
-    !!! info "Antenna Array"
-
-        In the TI AWR1843AOP, the MIMO virtual array is arranged in a 2D grid:
-            ```
-            1-1 2-1 3-1   ^
-            1-2 2-2 3-2   | Up
-            1-3 2-3 3-3
-            1-4 2-4 3-4 (TX-RX pairs)
-            ```
-    """
+class AWR1843AOP(abstract.AWR1843AOP[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]
@@ -103,18 +91,7 @@ class AWR1843AOP(RSPNumpy):
         return np.swapaxes(rd, 2, 3)
 
 
-class AWR1843Boost(RSPNumpy):
-    """Radar Signal Processing for AWR1843Boost.
-
-    !!! info "Antenna Array"
-
-        In the TI AWR1843Boost, the MIMO virtual array has resolution 2x8, with
-        a single 1/2-wavelength elevated middle antenna element:
-        ```
-        TX-RX:  2-1 2-2 2-3 2-4           ^
-        1-1 1-2 1-3 1-4 3-1 3-2 3-3 3-4   | Up
-        ```
-    """
+class AWR1843Boost(abstract.AWR1843Boost[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]
@@ -131,17 +108,7 @@ class AWR1843Boost(RSPNumpy):
         return mimo
 
 
-class AWR1642Boost(RSPNumpy):
-    """Radar Signal Processing for the AWR1642 or AWR1843 with TX2 disabled.
-
-    !!! info "Antenna Array"
-
-        The TI AWR1642Boost (or AWR1843Boost with TX2 disabled) has a
-        1x8 linear MIMO array:
-        ```
-        1-1 1-2 1-3 1-4 2-1 2-2 2-3 2-4
-        ```
-    """
+class AWR1642Boost(abstract.AWR1642Boost[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]
@@ -163,29 +130,7 @@ class AWR1642Boost(RSPNumpy):
         return rd.reshape(batch, doppler, 1, -1, range)
 
 
-class AWRL6844EVM(RSPNumpy):
-    """Radar Signal Processing for AWRL6844.
-
-    !!! info "Antenna Array"
-
-        The AWRL6844 has a 4x4 MIMO virtual array with λ/2 spacing:
-        ```
-        2-1 2-4 1-1 1-4   ^
-        2-2 2-3 1-2 1-3   | Up
-        3-1 3-4 4-1 4-4
-        3-2 3-3 4-2 4-3 (TX-RX pairs)
-        ```
-
-    !!! info "TX Phase Relationship"
-
-        TX1 and TX3 are in phase with each other. TX2 and TX4 are also in
-        phase with each other, but are 180° out of phase with TX1 and TX3.
-        Their contributions to the virtual array are negated accordingly.
-
-        Source: Table 3-1, *EVM User's Guide: AWRL6844EVM IWRL6844EVM*.
-    """
-
-    SAMPLE_TYPE = "I"
+class AWRL6844EVM(abstract.AWRL6844EVM[np.ndarray], RSPNumpy):
 
     # TX and RX indices (0-based) for each (elevation, azimuth) position.
     _TX = np.array([[1, 1, 0, 0], [1, 1, 0, 0], [2, 2, 3, 3], [2, 2, 3, 3]])
@@ -206,21 +151,7 @@ class AWRL6844EVM(RSPNumpy):
         return rd[:, :, self._TX, self._RX, :] * self._PHASE[None, None, :, :, None]
 
 
-class AWR2944EVM(RSPNumpy):
-    """Radar Signal Processing for AWR2944EVM.
-
-    !!! info "Antenna Array"
-
-        The AWR2944EVM has a virtual array on a 2x12 grid:
-        ```
-                2-1 2-2 2-3 2-4
-        1-1 1-2 1-3 1-4 3-1 3-2 3-3 3-4 4-1 4-2 4-3 4-4
-        ```
-        The horizontal spacing is 1/2 wavelength, and the vertical spacing is
-        0.8 wavelength.
-    """
-
-    SAMPLE_TYPE = "I"
+class AWR2944EVM(abstract.AWR2944EVM[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]
@@ -277,41 +208,7 @@ class AWR2944EVM(RSPNumpy):
         return el_az_spectrum
 
 
-class AWR2E44PEVM(RSPNumpy):
-    """Radar Signal Processing for AWR2E44PEVM.
-
-    !!! info "Antenna Array"
-
-        The AWR2E44PEVM (launch-on-package antennas) has a sparse virtual
-        array on a 2x19 grid with 1/2 wavelength spacing in both azimuth and
-        elevation:
-        ```
-                                            4-1     4-2                 4-3     4-4   ^
-        1-1     1-2 2-1     2-2 3-1 1-3 3-2 1-4 2-3     2-4 3-3     3-4               | Up
-        ```
-        Empty positions are filled with zeros, which raises the angular
-        sidelobes compared to a filled array.
-
-    !!! info "Channel Phase Calibration"
-
-        The AWR2E44PEVM channels have large phase offsets, including a ~180°
-        inversion of TX3 and RX4, so each TX-RX pair is multiplied by a
-        unit-magnitude phase correction before forming the virtual array.
-        The corrections are the phases of `antennaCalibParams` in the TI DDM
-        demo profiles for the AWR2E44P
-        (`mmwave_mcuplus_sdk_{version}/ti/demo/awr2x44P/mmw_ddm/profiles/awr2E44P`),
-        which are given in `Im(Q) Re(I)` order; amplitudes are not corrected.
-
-        Source: `antGeometryCfg` in the TI demo profiles for the AWR2E44P
-        (`mmwave_mcuplus_sdk_{version}/ti/demo/awr2x44P/mmw_tdm/profiles/awr2E44P`),
-        which use the TX1, TX2, TX3, TX4 chirp order.
-    """
-
-    SAMPLE_TYPE = "I"
-
-    # Virtual array geometry and phase calibration; see
-    # `xwr/rsp/_constants.py`.
-    _ARRAY = _constants.AWR2E44P
+class AWR2E44PEVM(abstract.AWR2E44PEVM[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]
@@ -328,46 +225,7 @@ class AWR2E44PEVM(RSPNumpy):
         return mimo
 
 
-class AWRL6888EVM(RSPNumpy):
-    """Radar Signal Processing for AWRL6888EVM.
-
-    !!! warning "Nonstandard Chirp Order"
-
-        Since the AWRL6888 has only 4 RX chains, each of the 8 TX chains fires
-        twice per chirp loop, once per RX bank. As such, the data is reported
-        as 16 "TX" chirp slots x 4 RX chains; see
-        [`AWRL6888`][xwr.radar.AWRL6888].
-
-    !!! info "Antenna Array"
-
-        The AWRL6888EVM has a staggered virtual array on an 8x9 grid, where
-        each row (elevation) corresponds to one TX, and the two RX banks are
-        interleaved in azimuth:
-        ```
-          az: 0   1   2   3   4   5   6   7   8
-        el 0: A   B   A   B   A   B   A   B         <- TX slot 7 (chirps 14, 15)
-        el 1:     A   B   A   B   A   B   A   B     <- TX slot 6 (chirps 12, 13)
-        ...
-        el 6: A   B   A   B   A   B   A   B         <- TX slot 1 (chirps 2, 3)
-        el 7:     A   B   A   B   A   B   A   B     <- TX slot 0 (chirps 0, 1)
-        ```
-        That is, chirp slot `s` and RX chain `k` is at elevation
-        `7 - s // 2` and azimuth `[1, 0, 1, 0, 1, 0, 1, 0][s // 2] + 2 * k +
-        s % 2`.
-
-    Args:
-        window: whether to apply a hanning window. If `bool`, the same option
-            is applied to all axes. If `dict`, specify per axis with keys
-            "range", "doppler", "azimuth", and "elevation".
-        size: target size for each axis after zero-padding, specified by axis.
-            If an axis is not specified, it is not padded.
-    """
-
-    SAMPLE_TYPE = "I"
-
-    # Virtual array geometry and phase calibration; see
-    # `xwr/rsp/_constants.py`.
-    _ARRAY = _constants.AWRL6888
+class AWRL6888EVM(abstract.AWRL6888EVM[np.ndarray], RSPNumpy):
 
     def mimo_virtual_array(
         self, rd: Complex64[np.ndarray, "#batch doppler tx rx range"]

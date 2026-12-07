@@ -1,7 +1,7 @@
 """Backend-independent virtual array geometry and calibration.
 
-See the corresponding RSP class in each backend (e.g.,
-[`xwr.rsp.numpy.AWRL6888EVM`][xwr.rsp.numpy.AWRL6888EVM]) for details.
+See the corresponding board in [`xwr.rsp.abstract`][xwr.rsp.abstract] (e.g.,
+[`AWRL6888EVM`][xwr.rsp.abstract.AWRL6888EVM]) for details.
 """
 
 from dataclasses import dataclass
