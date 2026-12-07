@@ -2,11 +2,10 @@
 
 from abc import ABC
 
-import numpy as np
 from jax import numpy as jnp
 from jaxtyping import Array, Complex64, Float32, Int, Int16, Shaped
 
-from xwr.rsp import RSP, iq_from_iiqq
+from xwr.rsp import RSP, _constants, iq_from_iiqq
 
 
 class RSPJax(RSP[Array], ABC):
@@ -338,23 +337,9 @@ class AWR2E44PEVM(RSPJax):
 
     SAMPLE_TYPE = "I"
 
-    # (elevation row, azimuth column) of each TX-RX pair; row 0 is up.
-    _ROW = [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [0, 0, 0, 0]]
-    _COL = [[0, 2, 7, 9], [3, 5, 10, 12], [6, 8, 13, 15], [9, 11, 16, 18]]
-    _SHAPE = (2, 19)
-    # TI `antennaCalibParams` for the AWR2E44P, as (Im(Q), Re(I)) per TX-RX
-    # pair in TX-major, RX-minor order.
-    _CALIBRATION_QI = np.array([
-        [0.6718, 0.3970], [0.5714, 0.5259], [-0.0907, 0.8665],
-        [0.0989, -0.9754], [0.8083, 0.0366], [0.7769, 0.2025],
-        [0.3331, 0.8275], [-0.3769, -0.9263], [-0.6290, -0.4124],
-        [-0.5234, -0.5298], [0.1282, -0.8125], [-0.1418, 0.9100],
-        [0.5869, 0.3367], [0.4966, 0.4459], [-0.0732, 0.7262],
-        [0.0808, -0.8108]])
-    # Unit-magnitude phase correction, shape (tx, rx).
-    _CALIBRATION = np.exp(1j * np.arctan2(
-        _CALIBRATION_QI[:, 0], _CALIBRATION_QI[:, 1])
-    ).reshape(4, 4).astype(np.complex64)
+    # Virtual array geometry and phase calibration; see
+    # `xwr/rsp/_constants.py`.
+    _ARRAY = _constants.AWR2E44P
 
     def mimo_virtual_array(
         self, rd: Complex64[Array, "#batch doppler tx rx range"]
@@ -365,6 +350,61 @@ class AWR2E44PEVM(RSPJax):
                 f"Expected (tx, rx)=4x4, got tx={tx} and rx={rx}.")
 
         return jnp.zeros(
-            (batch, doppler, *self._SHAPE, range), dtype=jnp.complex64
-        ).at[:, :, jnp.array(self._ROW), jnp.array(self._COL), :].set(
-            rd * jnp.array(self._CALIBRATION)[None, None, :, :, None])
+            (batch, doppler, *self._ARRAY.shape, range), dtype=jnp.complex64
+        ).at[:, :, jnp.array(self._ARRAY.el), jnp.array(self._ARRAY.az), :].set(
+            rd * jnp.array(self._ARRAY.calibration)[None, None, :, :, None])
+
+
+class AWRL6888EVM(RSPJax):
+    """Radar Signal Processing for AWRL6888EVM.
+
+    !!! warning "Nonstandard Chirp Order"
+
+        Since the AWRL6888 has only 4 RX chains, each of the 8 TX chains fires
+        twice per chirp loop, once per RX bank. As such, the data is reported
+        as 16 "TX" chirp slots x 4 RX chains; see
+        [`AWRL6888`][xwr.radar.AWRL6888].
+
+    !!! info "Antenna Array"
+
+        The AWRL6888EVM has a staggered virtual array on an 8x9 grid, where
+        each row (elevation) corresponds to one TX, and the two RX banks are
+        interleaved in azimuth:
+        ```
+          az: 0   1   2   3   4   5   6   7   8
+        el 0: A   B   A   B   A   B   A   B         <- TX slot 7 (chirps 14, 15)
+        el 1:     A   B   A   B   A   B   A   B     <- TX slot 6 (chirps 12, 13)
+        ...
+        el 6: A   B   A   B   A   B   A   B         <- TX slot 1 (chirps 2, 3)
+        el 7:     A   B   A   B   A   B   A   B     <- TX slot 0 (chirps 0, 1)
+        ```
+        That is, chirp slot `s` and RX chain `k` is at elevation
+        `7 - s // 2` and azimuth `[1, 0, 1, 0, 1, 0, 1, 0][s // 2] + 2 * k +
+        s % 2`.
+
+    Args:
+        window: whether to apply a hanning window. If `bool`, the same option
+            is applied to all axes. If `dict`, specify per axis with keys
+            "range", "doppler", "azimuth", and "elevation".
+        size: target size for each axis after zero-padding, specified by axis.
+            If an axis is not specified, it is not padded.
+    """
+
+    SAMPLE_TYPE = "I"
+
+    # Virtual array geometry and phase calibration; see
+    # `xwr/rsp/_constants.py`.
+    _ARRAY = _constants.AWRL6888
+
+    def mimo_virtual_array(
+        self, rd: Complex64[Array, "#batch doppler tx rx range"]
+    ) -> Complex64[Array, "#batch doppler el az range"]:
+        batch, doppler, tx, rx, range = rd.shape
+        if tx != 16 or rx != 4:
+            raise ValueError(
+                f"Expected (tx, rx)=16x4, got tx={tx} and rx={rx}.")
+
+        return jnp.zeros(
+            (batch, doppler, *self._ARRAY.shape, range), dtype=jnp.complex64
+        ).at[:, :, jnp.array(self._ARRAY.el), jnp.array(self._ARRAY.az), :].set(
+            rd * jnp.array(self._ARRAY.calibration)[None, None, :, :, None])
