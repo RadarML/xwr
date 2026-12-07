@@ -5,18 +5,17 @@ from jax import numpy as jnp
 from jax.scipy.signal import convolve2d
 from jaxtyping import Array, Bool, Complex64, Float, Float32, Int16
 
-from xwr.rsp import iq_from_iiqq
-from xwr.rsp import spectrum as base
+from xwr.rsp import Detection, abstract, iq_from_iiqq
 
 from .rsp import RSPJax
 
 # Rgister [`Detection`][xwr.rsp.] as a pytree, so that it can be
 # returned from a `jax.jit`-ed function.
 jax.tree_util.register_dataclass(
-    base.Detection, data_fields=["mask", "signal", "snr"], meta_fields=[])
+    Detection, data_fields=["mask", "signal", "snr"], meta_fields=[])
 
 
-class CACFAR(base.CACFAR[Array]):
+class CACFAR(abstract.CACFAR[Array]):
     """Cell-averaging CFAR."""
 
     def _noise(
@@ -32,7 +31,7 @@ class CACFAR(base.CACFAR[Array]):
 
     def _cfar(
         self, signal_cube: Float[Array, "batch doppler channel range"]
-    ) -> base.Detection[Array]:
+    ) -> Detection[Array]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = jnp.sum(signal_cube**2, axis=2).transpose(0, 2, 1) + 1
         _, s_r, _ = signal.shape
@@ -47,10 +46,10 @@ class CACFAR(base.CACFAR[Array]):
         obj_mask = jnp.zeros(signal.shape, dtype=bool).at[
             :, near : s_r - far].set(snr[:, near : s_r - far] > self.snr_thresh)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)
 
 
-class CASOCFAR(base.CASOCFAR[Array]):
+class CASOCFAR(abstract.CASOCFAR[Array]):
     """Cell-averaging Smallest of CFAR."""
 
     @staticmethod
@@ -97,7 +96,7 @@ class CASOCFAR(base.CASOCFAR[Array]):
 
     def _cfar(
         self, signal_cube: Float[Array, "batch doppler channel range"]
-    ) -> base.Detection[Array]:
+    ) -> Detection[Array]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = jnp.sum(signal_cube**2, axis=2).transpose(0, 2, 1) + 1
         _, s_r, _ = signal.shape
@@ -127,7 +126,7 @@ class CASOCFAR(base.CASOCFAR[Array]):
         snr = signal / noise
         obj_mask = jnp.logical_and(detect_r, detect_d)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)
 
 
 class CalibratedSpectrum[TRSP: RSPJax]:

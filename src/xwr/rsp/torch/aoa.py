@@ -5,10 +5,10 @@ import torch
 from jaxtyping import Bool, Float, Float32, Int
 from torch import Tensor
 
-from xwr.rsp import aoa as base
+from xwr.rsp import DensePoints, abstract
 
 
-class PointCloud(base.PointCloud[Tensor]):
+class PointCloud(abstract.PointCloud[Tensor]):
     """Get radar point cloud from post FFT cube."""
 
     def _asarray(
@@ -27,7 +27,7 @@ class PointCloud(base.PointCloud[Tensor]):
         self,
         cube: Float32[Tensor, "batch doppler el az range"],
         mask: Bool[Tensor, "batch range doppler"],
-    ) -> base.DensePoints[Tensor]:
+    ) -> DensePoints[Tensor]:
         el_angles = self._asarray(self._angle_table(cube.shape[2]), cube)
         az_angles = self._asarray(self._angle_table(cube.shape[3]), cube)
 
@@ -55,4 +55,4 @@ class PointCloud(base.PointCloud[Tensor]):
         pc_mask = torch.logical_and(mask, mask_ang)
         pc = torch.stack((x, y, z, v), dim=-1)
 
-        return base.DensePoints(pc_mask, pc)
+        return DensePoints(pc_mask, pc)

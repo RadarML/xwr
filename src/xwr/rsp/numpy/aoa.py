@@ -3,10 +3,10 @@
 import numpy as np
 from jaxtyping import Bool, Float32, Int
 
-from xwr.rsp import aoa as base
+from xwr.rsp import DensePoints, abstract
 
 
-class PointCloud(base.PointCloud[np.ndarray]):
+class PointCloud(abstract.PointCloud[np.ndarray]):
     """Get radar point cloud from post FFT cube."""
 
     def aoa(
@@ -20,7 +20,7 @@ class PointCloud(base.PointCloud[np.ndarray]):
         self,
         cube: Float32[np.ndarray, "batch doppler el az range"],
         mask: Bool[np.ndarray, "batch range doppler"],
-    ) -> base.DensePoints[np.ndarray]:
+    ) -> DensePoints[np.ndarray]:
         el_angles = self._angle_table(cube.shape[2])
         az_angles = self._angle_table(cube.shape[3])
 
@@ -44,4 +44,4 @@ class PointCloud(base.PointCloud[np.ndarray]):
         pc_mask = np.logical_and(mask, mask_ang)
         pc = np.stack((x, y, z, v), axis=-1).astype(np.float32)
 
-        return base.DensePoints(pc_mask, pc)
+        return DensePoints(pc_mask, pc)

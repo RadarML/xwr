@@ -4,15 +4,15 @@ import jax
 from jax import numpy as jnp
 from jaxtyping import Array, Bool, Float32, Int
 
-from xwr.rsp import aoa as base
+from xwr.rsp import DensePoints, abstract
 
 # Register [`DensePoints`][xwr.rsp.] as a pytree, so that it can be
 # returned from a `jax.jit`-ed function.
 jax.tree_util.register_dataclass(
-    base.DensePoints, data_fields=["mask", "points"], meta_fields=[])
+    DensePoints, data_fields=["mask", "points"], meta_fields=[])
 
 
-class PointCloud(base.PointCloud[Array]):
+class PointCloud(abstract.PointCloud[Array]):
     """Get radar point cloud from post FFT cube."""
 
     def aoa(
@@ -26,7 +26,7 @@ class PointCloud(base.PointCloud[Array]):
         self,
         cube: Float32[Array, "batch doppler el az range"],
         mask: Bool[Array, "batch range doppler"],
-    ) -> base.DensePoints[Array]:
+    ) -> DensePoints[Array]:
         el_angles = jnp.asarray(self._angle_table(cube.shape[2]))
         az_angles = jnp.asarray(self._angle_table(cube.shape[3]))
 
@@ -51,4 +51,4 @@ class PointCloud(base.PointCloud[Array]):
         pc_mask = jnp.logical_and(mask, mask_ang)
         pc = jnp.stack((x, y, z, v), axis=-1)
 
-        return base.DensePoints(pc_mask, pc)
+        return DensePoints(pc_mask, pc)

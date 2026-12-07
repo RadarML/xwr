@@ -4,10 +4,10 @@ import numpy as np
 from jaxtyping import Bool, Float
 from scipy.signal import convolve2d, correlate
 
-from xwr.rsp import spectrum as base
+from xwr.rsp import Detection, abstract
 
 
-class CACFAR(base.CACFAR[np.ndarray]):
+class CACFAR(abstract.CACFAR[np.ndarray]):
     """Cell-averaging CFAR."""
 
     def _noise(
@@ -19,7 +19,7 @@ class CACFAR(base.CACFAR[np.ndarray]):
 
     def _cfar(
         self, signal_cube: Float[np.ndarray, "batch doppler channel range"]
-    ) -> base.Detection[np.ndarray]:
+    ) -> Detection[np.ndarray]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = np.sum(signal_cube**2, axis=2).transpose(0, 2, 1) + 1
         _, s_r, _ = signal.shape
@@ -35,10 +35,10 @@ class CACFAR(base.CACFAR[np.ndarray]):
         obj_mask[:, near : s_r - far] = (
             snr[:, near : s_r - far] > self.snr_thresh)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)
 
 
-class CASOCFAR(base.CASOCFAR[np.ndarray]):
+class CASOCFAR(abstract.CASOCFAR[np.ndarray]):
     """Cell-averaging Smallest of CFAR."""
 
     def __init__(
@@ -80,7 +80,7 @@ class CASOCFAR(base.CASOCFAR[np.ndarray]):
 
     def _cfar(
         self, signal_cube: Float[np.ndarray, "batch doppler channel range"]
-    ) -> base.Detection[np.ndarray]:
+    ) -> Detection[np.ndarray]:
         # Offset by 1 to prevent division by zero for SNR calculations.
         signal = np.sum(signal_cube**2, axis=2).transpose(0, 2, 1) + 1
         batch, s_r, s_d = signal.shape
@@ -122,4 +122,4 @@ class CASOCFAR(base.CASOCFAR[np.ndarray]):
         snr = signal / noise
         obj_mask = np.logical_and(detect, detect_d)
 
-        return base.Detection(obj_mask, signal, snr)
+        return Detection(obj_mask, signal, snr)

@@ -1,31 +1,11 @@
-"""Backend-agnostic Angle of Arrival estimation and point cloud."""
+"""Abstract angle of arrival estimation and point cloud."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 
 import numpy as np
 from jaxtyping import Bool, Float32, Int
 
-from .generic import ArrayLike
-
-
-@dataclass
-class DensePoints[TArray: ArrayLike]:
-    """A dense radar point cloud, and the points in it which are valid.
-
-    Type Parameters:
-        TArray: Generic backend, e.g., `np.ndarray`, jax `jax.Array`, or
-            torch `Tensor`.
-
-    Attributes:
-        mask: mask of valid points, i.e. the CFAR detection mask combined with
-            the angular bounds set by `angle_fov`.
-        points: all possible radar points, where the trailing axis holds
-            `(x, y, z, v)`.
-    """
-
-    mask: Bool[TArray, "batch range doppler"]
-    points: Float32[TArray, "batch range doppler 4"]
+from ..generic import ArrayLike, DensePoints
 
 
 class PointCloud[TArray: ArrayLike](ABC):

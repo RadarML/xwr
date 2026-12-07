@@ -7,10 +7,10 @@ import numpy as np
 from jaxtyping import Complex64, Float32, Shaped
 from pyfftw import FFTW
 
-from xwr.rsp import RSP, _constants
+from xwr.rsp import _constants, abstract
 
 
-class RSPNumpy(RSP[np.ndarray], ABC):
+class RSPNumpy(abstract.RSP[np.ndarray], ABC):
     """Numpy Radar Signal Processing base class."""
 
     @cached_property
