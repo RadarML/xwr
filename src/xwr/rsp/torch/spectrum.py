@@ -10,7 +10,6 @@ from xwr.rsp import Detection, abstract
 
 
 class CACFAR(abstract.CACFAR[Tensor]):
-    """Cell-averaging CFAR."""
 
     ker: Float[Tensor, "kr kd"] | None = None
 
@@ -49,7 +48,6 @@ class CACFAR(abstract.CACFAR[Tensor]):
 
 
 class CASOCFAR(abstract.CASOCFAR[Tensor]):
-    """Cell-averaging Smallest of CFAR."""
 
     def __init__(
         self,

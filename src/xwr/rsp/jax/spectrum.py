@@ -16,7 +16,6 @@ jax.tree_util.register_dataclass(
 
 
 class CACFAR(abstract.CACFAR[Array]):
-    """Cell-averaging CFAR."""
 
     def _noise(
         self, signal: Float[Array, "range doppler"]
@@ -50,7 +49,6 @@ class CACFAR(abstract.CACFAR[Array]):
 
 
 class CASOCFAR(abstract.CASOCFAR[Array]):
-    """Cell-averaging Smallest of CFAR."""
 
     @staticmethod
     def _caso(

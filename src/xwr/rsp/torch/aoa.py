@@ -9,7 +9,6 @@ from xwr.rsp import DensePoints, abstract
 
 
 class PointCloud(abstract.PointCloud[Tensor]):
-    """Get radar point cloud from post FFT cube."""
 
     def _asarray(
         self, x: Float[np.ndarray, "..."], like: Float32[Tensor, "..."]

@@ -6,6 +6,11 @@ repo_name = "RadarML/xwr"
 # Zensical only tracks mkdocstrings sources for the `python` handler, not
 # `python_xref`; without this, docstring edits don't rebuild or invalidate pages.
 watch = ["src"]
+# Build tooling, not pages; see `mkdocstrings` below.
+exclude_docs = """
+griffe_extensions.py
+__pycache__/
+"""
 extra_css = ["stylesheets/extra.css"]
 nav = [
   { "XWR" = [
@@ -155,6 +160,7 @@ inventories = [
 ]
 
 [project.plugins.mkdocstrings.handlers.python_xref.options]
+extensions = ["docs/griffe_extensions.py:InheritClassDocstrings"]
 docstring_style = "google"
 relative_crossrefs = true
 separate_signature = true
