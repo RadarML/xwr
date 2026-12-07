@@ -1,0 +1,206 @@
+[project]
+site_name = "XWR"
+site_url = "https://radarml.github.io/xwr"
+repo_url = "https://github.com/RadarML/xwr"
+repo_name = "RadarML/xwr"
+# Zensical only tracks mkdocstrings sources for the `python` handler, not
+# `python_xref`; without this, docstring edits don't rebuild or invalidate pages.
+watch = ["src"]
+extra_css = ["stylesheets/extra.css"]
+nav = [
+  { "XWR" = [
+    { "Home" = "index.md" },
+    { "Usage" = [
+      { "User Guide" = "usage.md" },
+      { "Development" = "develop.md" },
+      { "Firmware" = "firmware.md" },
+    ] },
+    { "Hardware Setup" = [
+      { "Overview" = "setup/index.md" },
+      { "XWR1642/1843" = "setup/xwr1642-1843.md" },
+      { "AWR2X44(P)" = "setup/awr2x44p.md" },
+      { "AWRL68XX" = "setup/awrl68xx.md" },
+    ] },
+    { "High Level API" = "system.md" },
+    { "Constraints" = "constraints.md" },
+    { "ROS Node" = "ros.md" },
+  ] },
+  { "Radar Processing" = [
+    { "rsp" = "rsp/index.md" },
+    { "rsp.numpy" = "rsp/numpy.md" },
+    { "rsp.torch" = "rsp/torch.md" },
+    { "rsp.jax" = "rsp/jax.md" },
+    { "xwr.nn" = "nn/index.md" },
+  ] },
+  { "Low Level API" = [
+    { "Capture Card" = [
+      { "API" = "dca/api.md" },
+      { "Defines" = "dca/defines.md" },
+      { "Types" = "dca/types.md" },
+    ] },
+    { "Radar" = [
+      { "API" = "radar/api.md" },
+      { "Defines" = "radar/defines.md" },
+      { "Commands" = "radar/common.md" },
+    ] },
+  ] },
+]
+
+# ----------------------------------------------------------------------------
+# Theme
+# ----------------------------------------------------------------------------
+
+[project.theme]
+name = "material"
+variant = "classic"
+features = [
+  "navigation.instant",
+  "navigation.expand",
+  "navigation.tabs",
+]
+
+[project.theme.icon]
+logo = "material/antenna"
+annotation = "material/arrow-right-circle"
+
+[project.theme.font]
+code = "monospace"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "blue"
+accent = "deep purple"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "deep purple"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to system preference"
+
+# ----------------------------------------------------------------------------
+# Plugins
+# ----------------------------------------------------------------------------
+
+[project.plugins.search]
+
+[project.plugins.autorefs]
+
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+markdown_description = """
+`xwr` is a python library for real-time raw (I/Q) data capture from TI
+mmWave radars on linux. It provides a high-level capture system which
+configures and streams 4D spectrum data from a TI XWR radar paired with a
+DCA1000EVM capture card, a documented and type-annotated low-level
+interface to both the radar firmware and the capture card, a radar signal
+processing library with numpy, pytorch, and jax backends, and a
+preprocessing toolkit for neural network training.
+"""
+
+[project.plugins.llmstxt.sections]
+"XWR" = [
+  { "index.md" = "Project overview, supported hardware, and installation" },
+  { "usage.md" = "User guide for operating system setup, radar configuration, and capturing data" },
+  { "setup/index.md" = "Hardware setup overview, supported radar families, and the DCA1000EVM capture card" },
+  { "setup/xwr1642-1843.md" = "Flashing the XWR1642/1843 family (AWR1843Boost, IWR1843Boost, AWR1642Boost, AWR1843AOP)" },
+  { "setup/awr2x44p.md" = "Flashing the AWR2X44(P) family (AWR2944EVM, AWR2944PEVM, AWR2E44PEVM)" },
+  { "setup/awrl68xx.md" = "Flashing the AWRL68XX family (AWRL6844EVM, AWRL6888EVM)" },
+  { "develop.md" = "Development environment setup, testing, and documentation" },
+  { "system.md" = "High level API - the XWRSystem capture interface and its XWRConfig/DCAConfig configuration" },
+  { "constraints.md" = "Documented and enforced constraints on radar configurations" },
+  { "ros.md" = "ROS 2 node wrapping the XWR data collection pipeline" },
+  { "firmware.md" = "Custom radar firmware versions and flashing instructions" },
+]
+"Radar Processing" = [
+  { "rsp/index.md" = "Radar signal processing for batched 4D spectrum, and backend-agnostic types" },
+  { "rsp/numpy.md" = "Numpy (pyfftw-backed) radar signal processing implementation" },
+  { "rsp/torch.md" = "Pytorch radar signal processing implementation" },
+  { "rsp/jax.md" = "Jax radar signal processing implementation" },
+  { "nn/index.md" = "Radar preprocessing and data augmentation toolkit for neural network training" },
+]
+"Low Level API: Capture Card" = [
+  { "dca/api.md" = "DCA1000EVM capture card interface and real-time streaming implementation" },
+  { "dca/defines.md" = "DCA1000EVM constants, enums, and other definitions" },
+  { "dca/types.md" = "DCA1000EVM API data types and packet parsing" },
+]
+"Low Level API: Radar" = [
+  { "radar/api.md" = "Parameterized python interface for the TI demo MSS firmware" },
+  { "radar/defines.md" = "TI radar demo firmware common API defines" },
+  { "radar/common.md" = "Raw, individually documented radar firmware commands" },
+]
+
+[project.plugins.mkdocstrings]
+default_handler = "python_xref"
+
+[project.plugins.mkdocstrings.handlers.python_xref]
+paths = ["src"]
+inventories = [
+  "https://docs.python.org/3/objects.inv",
+  "https://numpy.org/doc/stable/objects.inv",
+  "https://radarml.github.io/abstract-dataloader/objects.inv",
+  "https://docs.pytorch.org/docs/stable/objects.inv",
+  "https://docs.jax.dev/en/latest/objects.inv",
+]
+
+[project.plugins.mkdocstrings.handlers.python_xref.options]
+docstring_style = "google"
+relative_crossrefs = true
+separate_signature = true
+line_length = 80
+show_signature_annotations = true
+show_signature_type_parameters = true
+signature_crossrefs = true
+show_root_full_path = true
+show_root_members_full_path = true
+show_symbol_type_heading = true
+show_root_heading = true
+show_root_toc_entry = true
+heading_level = 1
+filters = [
+  '!^_[^_]',  # mkdocstrings default: hide private members
+  '!^__(enter|exit)__$',  # context manager support is documented in prose
+]
+check_crossrefs_exclude = ['^torch\.(.*)', '^numpy\.(.*)']
+
+[project.plugins.mkdocstrings.handlers.python_xref.options.docstring_options]
+ignore_init_summary = true
+
+# ----------------------------------------------------------------------------
+# Markdown extensions
+# ----------------------------------------------------------------------------
+
+[project.markdown_extensions."pymdownx.highlight"]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions."pymdownx.emoji"]
+emoji_index = "material.extensions.emoji.twemoji"
+emoji_generator = "material.extensions.emoji.to_svg"
+
+[project.markdown_extensions."pymdownx.inlinehilite"]
+[project.markdown_extensions."pymdownx.snippets"]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions."pymdownx.superfences"]
+
+[project.markdown_extensions."pymdownx.tabbed"]
+alternate_style = true
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions."pymdownx.details"]
+[project.markdown_extensions.footnotes]

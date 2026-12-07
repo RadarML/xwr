@@ -236,7 +236,8 @@ class RSP[TArray: ArrayLike](ABC):
         tx_delay: float | None = None,
     ) -> None:
         # NOTE: this docstring is merged into the documentation of every RSP
-        # subclass (`merge_init_into_class`), so it should stay generic.
+        # subclass (`merge_init_into_class`), so it should stay generic. Its
+        # summary line is not rendered (`ignore_init_summary`).
         """Configuration options shared by all RSP implementations.
 
         Args:
