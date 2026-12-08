@@ -189,7 +189,8 @@ class AWR2944EVM(abstract.AWR2944EVM[Tensor], RSPTorch):
         spectrum = self.fft(mimo, axes=(3,), shift=(3,), size=(az_size,))
 
         el_size = self.size.get("elevation", mimo.shape[2])
-        sin_theta = torch.linspace(-1, 1, el_size, device=rd.device)
+        sin_theta = 2 * torch.fft.fftshift(
+            torch.fft.fftfreq(el_size, device=rd.device))
         el_elements = torch.arange(
             mimo.shape[2], dtype=torch.float32, device=rd.device)
         phases = (-2j * torch.pi * 0.8

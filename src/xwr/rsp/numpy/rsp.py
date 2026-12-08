@@ -195,7 +195,7 @@ class AWR2944EVM(abstract.AWR2944EVM[np.ndarray], RSPNumpy):
         spectrum = self.fft(mimo, axes=(3,), shift=(3,), size=(az_size,))
 
         el_size = self.size.get("elevation", mimo.shape[2])
-        sin_theta = np.linspace(-1, 1, el_size)
+        sin_theta = 2 * np.fft.fftshift(np.fft.fftfreq(el_size))
         el_elements = np.arange(mimo.shape[2])
         phases = -2j * np.pi * 0.8 * np.outer(sin_theta, el_elements)
         steering_matrix = np.exp(phases).astype(np.complex64)
