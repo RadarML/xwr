@@ -14,8 +14,6 @@ from xwr.rsp import torch as rspt
 
 BACKENDS = ["jax", "torch", "numpy"]
 
-# Odd angle sizes, so `linspace(-1, 1, n)` has an exact 0 at the center bin
-# and boresight is exactly representable.
 EL, AZ = 9, 9
 CENTER = 4
 BATCH, DOPPLER, RANGE = 1, 4, 5
@@ -195,8 +193,10 @@ def test_antenna_spacing_is_clamped(backend, config, spacing):
 
     for angles in (el_angles, az_angles):
         assert not np.isnan(angles).any()
-        assert np.isclose(angles[0], -np.pi / 2)
-        assert np.isclose(angles[-1], np.pi / 2)
+        # At half-wavelength spacing the bins span [-1, 1) and none clamp.
+        if spacing < 0.5:
+            assert np.isclose(angles[0], -np.pi / 2)
+            assert np.isclose(angles[-1], np.pi / 2)
         # Still monotonic, so bin order is preserved.
         assert (np.diff(angles) >= 0).all()
 

@@ -223,7 +223,7 @@ class AWR2944EVM(abstract.AWR2944EVM[Array], RSPJax):
         spectrum = self.fft(mimo, axes=(3,), shift=(3,), size=(az_size,))
 
         el_size = self.size.get("elevation", mimo.shape[2])
-        sin_theta = jnp.linspace(-1, 1, el_size)
+        sin_theta = 2 * jnp.fft.fftshift(jnp.fft.fftfreq(el_size))
         el_elements = jnp.arange(mimo.shape[2])
         phases = -2j * jnp.pi * 0.8 * jnp.outer(sin_theta, el_elements)
         steering_matrix = jnp.exp(phases).astype(jnp.complex64)

@@ -61,7 +61,7 @@ class BEVProjector:
         self.n_x = 4 * n_range
 
         angles = np.arcsin(np.clip(
-            np.linspace(-1.0, 1.0, n_azimuth) / (2 * 0.5), -1.0, 1.0))
+            np.fft.fftshift(np.fft.fftfreq(n_azimuth)) / 0.5, -1.0, 1.0))
 
         # x is lateral, y is forward (boresight) range.
         x = np.linspace(-max_range, max_range, self.n_x)

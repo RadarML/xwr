@@ -16,7 +16,7 @@ class PointCloud[TArray: ArrayLike](ABC):
     the angle
     ```
     angles = np.arcsin(
-        np.clip(np.linspace(-1.0, 1.0, bin_size) / (2 * antenna_spacing),
+        np.clip(np.fft.fftshift(np.fft.fftfreq(bin_size)) / antenna_spacing,
                 -1.0, 1.0)
     )
     ```
@@ -82,8 +82,8 @@ class PointCloud[TArray: ArrayLike](ABC):
         Returns:
             Angle in radians for each bin, ascending.
         """
-        sin = np.clip(
-            np.linspace(-1.0, 1.0, n) / (2 * self.antenna_spacing), -1.0, 1.0)
+        freq = np.fft.fftshift(np.fft.fftfreq(n))
+        sin = np.clip(freq / self.antenna_spacing, -1.0, 1.0)
         return np.arcsin(sin).astype(np.float32)
 
     @abstractmethod
