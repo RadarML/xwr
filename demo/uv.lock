@@ -1810,7 +1810,7 @@ wheels = [
 
 [[package]]
 name = "xwr"
-version = "0.6.0"
+version = "0.6.2"
 source = { editable = "../" }
 dependencies = [
     { name = "beartype" },
@@ -1835,7 +1835,6 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.19" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "pyfftw", specifier = ">=0.15.0" },
-    { name = "pyright", marker = "extra == 'dev'", specifier = ">=1.0.0" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
@@ -1846,6 +1845,7 @@ requires-dist = [
     { name = "torch", marker = "extra == 'nn'", specifier = ">=2.0" },
     { name = "torch", marker = "extra == 'torch'", specifier = ">=2.0" },
     { name = "torchvision", marker = "extra == 'nn'", specifier = ">=0.15.0" },
+    { name = "ty", marker = "extra == 'dev'", specifier = ">=1.0.0" },
     { name = "types-pyserial", specifier = ">=3.5" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.1.1" },
 ]

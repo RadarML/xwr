@@ -56,7 +56,7 @@ uv run --all-extras pytest -ra --cov --cov-report=html --cov-report=term -- test
 
 !!! info
     
-    The tests are also run by our [pre-commit](https://pre-commit.com/) hooks, which you can manually trigger with `uv run pre-commit run`; these hooks (`ruff + pyright + pytest`) mirror the CI.
+    The tests are also run by our [pre-commit](https://pre-commit.com/) hooks, which you can manually trigger with `uv run pre-commit run`; these hooks (`ruff + ty + pytest`) mirror the CI.
 
 ## Docs
 

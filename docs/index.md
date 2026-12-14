@@ -25,9 +25,7 @@
 
 !!! tip "Fully Typed"
 
-    `xwr` is type-annotated where possible[^1], and has runtime type checking enabled via [beartype](https://beartype.readthedocs.io).
-
-[^1]: You can check the type-completeness of `xwr` with `pyright ./src --verifytypes xwr --ignoreexternal`; the vast majority of remaining untyped (partially typed) code comes from numerical arrays, which currently cannot be statically type checked, beyond verifying their backend (e.g., `np.ndarray`, `torch.Tensor`, or `jax.Array`). As of time of writing, `xwr` nevertheless has a 90.6% type completeness score!
+    `xwr` is type-annotated where possible, and has runtime type checking enabled via [beartype](https://beartype.readthedocs.io).
 
 ## Requirements
 

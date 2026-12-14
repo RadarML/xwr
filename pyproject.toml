@@ -49,7 +49,7 @@ dev = [
     "pytest >= 8.0.0",
     "coverage",
     "pytest-cov",
-    "pyright >= 1.0.0",
+    "ty >= 1.0.0",
     "ruff >= 0.11.0",
     "hatchling",
     "setuptools",

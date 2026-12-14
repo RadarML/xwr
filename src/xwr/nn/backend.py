@@ -97,3 +97,11 @@ def maximum[TArray: np.ndarray | torch.Tensor](arr: TArray, value: float) -> TAr
         return cast(TArray, np.maximum(arr, value))
     else:
         return cast(TArray, torch.maximum(arr, torch.tensor(value)))
+
+
+def divide[TArray: np.ndarray | torch.Tensor](a: TArray, b: TArray) -> TArray:
+    """Elementwise division."""
+    if isinstance(a, np.ndarray):
+        return cast(TArray, np.divide(a, cast(np.ndarray, b)))
+    else:
+        return cast(TArray, torch.divide(a, cast(torch.Tensor, b)))

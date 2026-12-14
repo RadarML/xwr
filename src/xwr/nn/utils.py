@@ -147,9 +147,11 @@ def _resize[TArray: np.ndarray | torch.Tensor](
 def _zeros[TArray: np.ndarray | torch.Tensor](shape: tuple[int, ...], like: TArray) -> TArray:
     """Get zeros array with the correct backend, dtype, and device."""
     if isinstance(like, np.ndarray):
-        return np.zeros(shape, dtype=like.dtype)
+        return cast(TArray, np.zeros(shape, dtype=like.dtype))
     else:
-        return torch.zeros(shape, dtype=like.dtype, device=like.device)
+        like_t = cast(torch.Tensor, like)
+        return cast(TArray, torch.zeros(
+            shape, dtype=like_t.dtype, device=like_t.device))
 
 
 def resize[TArray: np.ndarray | torch.Tensor](
