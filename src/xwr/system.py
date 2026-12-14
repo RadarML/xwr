@@ -166,16 +166,14 @@ class XWRSystem[TRadar: XWRBase]:
 
         def worker():
             try:
+                # Type inference can't figure out this overload check
                 for frame in frames:
                     if numpy:
-                        if frame is not None:
-                            frame = np.frombuffer(
-                                frame.data, dtype=np.int16
-                            ).reshape(*self.config.raw_shape)
-                        # Type inference can't figure out this overload check
-                        cast(Queue[np.ndarray | None], out).put(frame)
+                        cast(Queue[np.ndarray | None], out).put(np.frombuffer(
+                            frame.data, dtype=np.int16
+                        ).reshape(*self.config.raw_shape))
                     else:
-                        out.put(frame)
+                        cast(Queue[types.RadarFrame | None], out).put(frame)
             except TimeoutError:
                 pass
             finally:

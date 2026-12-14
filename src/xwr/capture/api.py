@@ -6,6 +6,7 @@ import struct
 import threading
 import time
 from collections.abc import Iterator, Sequence
+from types import ModuleType
 
 import numpy as np
 
@@ -283,7 +284,7 @@ class DCA1000EVM:
             self._check_bufsize(size)
 
             try:
-                from . import _fast  # type: ignore[import]
+                from . import _fast
                 self.log.debug("Using C extension for streaming.")
                 yield from self._stream_fast(_fast, size)
             except ImportError:
@@ -295,14 +296,14 @@ class DCA1000EVM:
             self._lock.release()
 
     def _stream_fast(
-        self, _fast: object, size: int
+        self, _fast: ModuleType, size: int
     ) -> Iterator[types.RadarFrame]:
         """Stream frames using the C extension (recvmmsg ring-buffer path)."""
         # Record the current epoch
         epoch = self._epoch
         interval = min(self.timeout, self._STOP_POLL_INTERVAL)
         # Partially received frames are kept in `receiver` across timeouts.
-        receiver = _fast.FrameStream(  # type: ignore[attr-defined]
+        receiver = _fast.FrameStream(
             fd=self.data_socket.fileno(),
             frame_size=size,
             batch_size=64,

@@ -8,9 +8,9 @@ repos:
         types: [python]
         files: ^src/
 
-      - id: pyright
-        name: Type check with pyright
-        entry: uv run --extra dev --extra torch --extra jax --extra nn pyright
+      - id: ty
+        name: Type check with ty
+        entry: uv run --extra dev --extra torch --extra jax --extra nn ty check
         language: system
         types: [python]
         files: ^src/

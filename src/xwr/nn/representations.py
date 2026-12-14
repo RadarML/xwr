@@ -199,7 +199,7 @@ class PhaseVec(Representation):
         spectrum = self._flip(spectrum, aug)
 
         magnitude = backend.abs(spectrum)
-        normed = spectrum / backend.maximum(magnitude, self.eps)
+        normed = backend.divide(spectrum, backend.maximum(magnitude, self.eps))
         if aug.get("radar_phase", 0.0) != 0.0:
             # aug["radar_phase"] is a python scalar, so we always use cmath
             normed *= cmath.exp(-1j * aug["radar_phase"])
@@ -252,13 +252,13 @@ class ComplexParts(Representation):
         """
         spectrum = cast(TArray, self.scale * self._flip(spectrum, aug))
         if aug.get("radar_scale", 1.0) != 1.0:
-            spectrum *= aug["radar_scale"]
+            spectrum = cast(TArray, spectrum * aug["radar_scale"])
 
         real = backend.real(spectrum)
         imag = backend.imag(spectrum)
         range_scale = aug.get("range_scale", 1.0)
         speed_scale = aug.get("speed_scale", 1.0)
-        return cast(TArray, backend.stack([
+        return backend.stack([
             resize(real, range_scale=range_scale, speed_scale=speed_scale),
             resize(imag, range_scale=range_scale, speed_scale=speed_scale)
-        ], axis=-1))
+        ], axis=-1)
